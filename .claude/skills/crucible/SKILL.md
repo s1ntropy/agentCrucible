@@ -114,21 +114,42 @@ quality — call out any criterion that can only be verified at tier 3–4.
   every open check is `BLOCKED`; otherwise `ITERATING`. Never let the generated prompt
   define "done" as a score threshold.
 
-### Step 6 — Emit the filled loop prompt
+### Step 6 — Detect oracle assumptions (the one risk checks can't catch)
+
+Before emitting, classify every assumption you made with one mechanical test: **if this
+assumption were false, would any check in the ledger turn red?**
+
+- **Yes, a check would catch it** → ordinary assumption. The loop self-corrects if it's
+  wrong. Leave it in the ASSUMPTIONS log.
+- **No check would catch it** → *oracle* assumption: it defines what counts as
+  correct/matching/done (the acceptance criterion itself). If it's wrong, every check can
+  pass against the wrong standard and the loop reaches a confident, wrong `FINAL`. Lift it
+  into a dedicated **DEFINITION RISKS** block, phrased as something a human can confirm or
+  veto in one read.
+
+Every task has at least one oracle assumption; some are almost entirely oracle (golden-tape
+"what counts as a match", a bug fix's expected behavior, a performance budget's percentile,
+"matches the design"). When in doubt, treat it as oracle — a false positive costs the user
+one glance; a false negative ships a confidently-wrong loop. Do not pad the block with
+ordinary assumptions, though, or the human stops reading it.
+
+### Step 7 — Emit the filled loop prompt
 
 Fill `templates/loop-prompt.md` and output the result as a single self-contained block the
 user can copy into `/loop`:
+- A **DEFINITION RISKS** block at the very top (the oracle assumptions from step 6), framed
+  as "confirm these before running — the loop cannot catch them being wrong".
 - TASK and HARD CONSTRAINTS from step 1.
 - The LENSES line (correctness, regression, + selected dimensions).
 - The SEEDED LEDGER with one row per check from steps 3–4, all at status `OPEN`, each
   carrying its lens tag, tier, method, and an empty evidence slot.
-- Pre-populate ASSUMPTIONS with any inference you made (inferred criteria, ambiguous
-  constraint interpretations, format choices). Surfacing the load-bearing assumption here —
-  where a human can veto it — beats burying it inside a check.
+- Pre-populate ASSUMPTIONS with any *ordinary* inference you made (inferred criteria,
+  ambiguous-but-checkable interpretations, format choices). Oracle assumptions go in
+  DEFINITION RISKS, not here.
 
 After the prompt, add a one-paragraph note for the user: which lenses you pulled, the
-load-bearing assumption, and any check stuck below tier 2, so they know where the soft
-spots are before they hand it off.
+load-bearing oracle assumption (the top DEFINITION RISK), and any check stuck below tier 2,
+so they know where the soft spots are before they hand it off.
 
 ## What good output looks like
 
@@ -139,6 +160,8 @@ spots are before they hand it off.
 - Hard constraints are invariants in their own block, protected by the regression guard.
 - The emitted prompt is fully self-contained — no references to this repo or gstack.
 - Termination is evidence-gated, with an honest `STOP-SHORT` path. No 1–10 scoring anywhere.
+- The acceptance-definition (oracle) assumption is hoisted into a DEFINITION RISKS block at
+  the top, not buried among ordinary assumptions.
 
 ## Anti-patterns to avoid when generating
 
@@ -149,6 +172,9 @@ spots are before they hand it off.
 - **One-check criteria.** If a criterion maps to a single vague check, decompose further.
 - **Tier inflation.** Do not label a check "executable" if no runnable artifact is named.
 - **Silent assumptions.** Every inference goes in the ASSUMPTIONS log.
+- **Silent oracle.** Do not bury the acceptance-definition assumption among ordinary ones —
+  run the "would any check catch this?" test and hoist the ones that fail it into DEFINITION
+  RISKS, or the loop can run the wrong task to a confident `FINAL`.
 - **Unbounded loops.** Always set a budget and keep the `STOP-SHORT` exit.
 
 ## Bundled files

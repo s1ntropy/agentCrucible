@@ -7,6 +7,13 @@ this header block, and inline every check (never reference an external file or s
 
 ---
 
+## DEFINITION RISKS — confirm before running (the loop cannot catch these being wrong)
+These are the assumptions about *what counts as correct/matching/done*. No check below will
+turn red if one of these is wrong — the loop would pass against the wrong standard and reach
+a confident, wrong `FINAL`. Read them first; fix any that are wrong here, before running.
+- <oracle assumption 1 — the acceptance criterion the whole check set hangs on>
+- <…>
+
 ## TASK
 <one-sentence statement of what to build/produce>
 
@@ -29,6 +36,7 @@ tool to run them — each carries a self-contained method.)
 - Run the regression guard every pass: re-verify all current `PASS` checks. A `PASS → not-PASS` flip is a regression and takes priority next pass.
 - Re-confirm every hard constraint holds every pass.
 - Do not ask questions. Make a sensible assumption, log it in ASSUMPTIONS, and continue.
+- Treat the DEFINITION RISKS above as confirmed and fixed; do not re-verify or relitigate them — they are the standard you are checking against, not something to check.
 - Budget: <N> passes max. Terminate at FINAL or STOP-SHORT before exhausting it.
 
 ## TERMINATION
@@ -41,6 +49,7 @@ tool to run them — each carries a self-contained method.)
 TASK: <one line>
 HARD CONSTRAINTS: <invariants>
 LENSES: correctness, regression<, …>
+DEFINITION RISKS (human-confirmed; not re-checked by the loop): <oracle assumptions>
 BUDGET: pass 1 of <N>
 
 CHECKS

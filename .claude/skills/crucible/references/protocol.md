@@ -59,6 +59,12 @@ For each success criterion (and each selected lens):
 6. **Assign each check the strongest feasible verification tier** (see ladder below). If
    the best available tier is self-assessment, mark it so now — it tells you which checks
    are structurally weak before you start.
+7. **Flag oracle assumptions.** Run one mechanical test on every assumption you made: *if
+   this were false, would any check in the ledger turn red?* If the answer is **no**, the
+   assumption defines the **oracle** — what counts as correct/matching/done — and no
+   evidence the loop can gather will catch it being wrong. Lift these out of the ordinary
+   assumptions log into a dedicated **DEFINITION RISKS** block for human confirmation
+   *before* the loop runs. (See "The oracle problem" below.)
 
 The output of Phase 0 is the **seeded ledger** (see below), with every check listed at
 status `OPEN`.
@@ -160,6 +166,38 @@ the loop's trustworthiness comes from.
 
 ---
 
+## The oracle problem (the one thing the ladder cannot catch)
+
+The verification ladder makes a check *trustworthy*, but a check only ever verifies the
+property you told it to. If that property is itself wrong, every tier — including a clean
+executable result — passes against the wrong standard. A golden-tape comparator that
+byte-matches the wrong acceptance semantics is green and wrong. A regression test that
+encodes the wrong expected behavior is green and wrong. This is the failure the rest of
+the protocol cannot detect, because the evidence is real — it just answers the wrong
+question.
+
+So assumptions split into two kinds, handled differently:
+
+- **Ordinary assumption** (scope, approach, format). If wrong, some check fails and the
+  loop iterates. It is *self-correcting* — that is what the loop is for. Keep it in the
+  ASSUMPTIONS log.
+- **Oracle assumption** (what counts as correct/matching/done — the acceptance criterion
+  itself). If wrong, *no* check fails; the loop reaches a confident, wrong `FINAL`. It is
+  *not* self-correcting. Surface it as a **DEFINITION RISK** for a human to confirm before
+  the loop starts.
+
+**The detector is mechanical.** For each assumption, ask: *if this were false, would any
+check in the ledger turn red?* "No check catches it" is the signature of an oracle
+assumption. Every task has at least one; some — golden tapes, bug-fix expected behavior,
+performance budgets/percentiles, "matches the design" — are almost entirely oracle, so the
+DEFINITION RISKS block is where their real risk lives.
+
+The loop does **not** re-verify DEFINITION RISKS each pass (it cannot — that is the whole
+point). They are confirmed once, up front, by the human. Getting one wrong does not produce
+a red check; it produces a correct-looking run of the wrong task.
+
+---
+
 ## The ledger (carried across passes; this is the loop's memory)
 
 Maintain and reprint a compact ledger every pass. Without it the loop oscillates — fix A,
@@ -170,6 +208,7 @@ TASK: <one line>
 HARD CONSTRAINTS: <invariants that must hold every pass>
 LENSES: <correctness, regression, + any FOCUS dimensions>
 BUDGET: pass <n> of <max>
+DEFINITION RISKS (human-confirmed before run; the loop cannot catch these): <oracle assumptions>
 
 CHECKS
   [C1] <assertion>                  status: PASS (high)   tier: executable   evidence: <ref>
@@ -201,3 +240,7 @@ shows per-dimension coverage at a glance.
   `STOP-SHORT` honest exit.
 - **False precision** — debating 6 vs 7 on a signal that is really pass/partial/fail.
   Killed by: the status vocabulary.
+- **Silent oracle** — burying the acceptance-definition assumption in the general log, where
+  it looks as cheap to get wrong as a format choice, so the loop runs the wrong task to a
+  confident `FINAL`. Killed by: the "would any check catch this?" detector + the
+  DEFINITION RISKS block confirmed before the loop starts.
