@@ -12,8 +12,8 @@ runtime). This skill refreshes it from upstream.
 ## What it does
 
 1. Shallow-clones gstack into a temp dir.
-2. Extracts every skill's `SKILL.md` (preserving relative paths) into
-   `.claude/skills/crucible/gstack/`.
+2. Extracts every skill's `SKILL.md` (preserving relative paths) into the sibling
+   crucible skill's `crucible/gstack/`.
 3. Captures the upstream `VERSION` to `gstack/GSTACK_VERSION`.
 4. Regenerates `gstack/INDEX.md` (one line per skill: name + description) so crucible can
    scan it to pick lenses.
@@ -22,14 +22,18 @@ runtime). This skill refreshes it from upstream.
 ## How to run it
 
 ```bash
-bash .claude/skills/sync-gstack/bin/sync-gstack.sh
+bash "${CLAUDE_PLUGIN_ROOT}/skills/sync-gstack/bin/sync-gstack.sh"
 ```
 
 Pass a different source if needed:
 
 ```bash
-bash .claude/skills/sync-gstack/bin/sync-gstack.sh https://github.com/garrytan/gstack.git
+bash "${CLAUDE_PLUGIN_ROOT}/skills/sync-gstack/bin/sync-gstack.sh" https://github.com/garrytan/gstack.git
 ```
+
+(`CLAUDE_PLUGIN_ROOT` is set by Claude Code to this plugin's install directory. If you
+are running the script directly from a checkout instead, use the path to
+`skills/sync-gstack/bin/sync-gstack.sh` in that checkout.)
 
 The script resolves its own location (symlink-safe), writes only inside the crucible
 skill's `gstack/` directory, and cleans up the clone on exit even if it fails. It is

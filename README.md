@@ -1,22 +1,35 @@
-# prodigyCrucible
+# agentCrucible
 
-Two project skills for turning fuzzy "work until it's good" requests into rigorous,
-evidence-gated loops — and for keeping their evaluation lenses fresh.
+A Claude Code **plugin** for turning fuzzy "work until it's good" requests into rigorous,
+evidence-gated loops — and for keeping their evaluation lenses fresh. This repo is both the
+plugin (`crucible`) and its own marketplace (`agent-crucible`).
 
-Start Claude inside this repo and the skills are auto-discovered (they live in
-`.claude/skills/`):
+The plugin bundles two skills:
 
 - **`crucible`** — compiles a task + success criteria into a self-contained loop prompt you
   copy into a separate agent via `/loop`.
 - **`sync-gstack`** — refreshes the gstack skill catalog crucible uses as evaluation lenses.
 
+## Install
+
+Add this repo as a marketplace, then install the plugin:
+
+```
+/plugin marketplace add {repoRoot}/agentCrucible
+/plugin install crucible@agent-crucible
+```
+
+(Replace `{repoRoot}/agentCrucible` with the GitHub `owner/repo` once published, or use a git
+URL / local path — `/plugin marketplace add ./agentCrucible` works for local dev.)
+
+Once installed the skills are available in every project, namespaced under the plugin:
+`/crucible:crucible` and `/crucible:sync-gstack`.
+
 ## The workflow
 
 ```
-# in this repo
-claude
-> /crucible Add multi-language support to the web app and iOS. English is the strict
->           reference variant. FOCUS: ux, quality-control
+> /crucible:crucible Add multi-language support to the web app and iOS. English is the
+>           strict reference variant. FOCUS: ux, quality-control
 ```
 
 Crucible reads your requirements, picks the appropriate gstack skills as lenses, compiles
@@ -66,14 +79,17 @@ that can't be made executable become *named adversarial reviewers* in the genera
 
 The `gstack/` catalog (under the crucible skill) was extracted from
 <https://github.com/garrytan/gstack.git> — only the `SKILL.md` definitions, with the clone
-purged. Run **`/sync-gstack`** to refresh it.
+purged. Run **`/crucible:sync-gstack`** to refresh it.
 
 ## Layout
 
 ```
-prodigyCrucible/
+agentCrucible/
 ├── README.md
-└── .claude/skills/
+├── .claude-plugin/
+│   ├── plugin.json              # the crucible plugin manifest
+│   └── marketplace.json         # this repo as its own marketplace (agent-crucible)
+└── skills/
     ├── crucible/
     │   ├── SKILL.md                  # the generator
     │   ├── references/protocol.md    # the engine spec

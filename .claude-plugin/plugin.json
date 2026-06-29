@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "crucible",
+  "description": "Compile fuzzy \"work until it's good\" requests into rigorous, evidence-gated self-correcting loop prompts, and keep their gstack evaluation lenses fresh.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Nate Hughey",
+    "email": "jonathan.hughey@gmail.com"
+  },
+  "keywords": ["loop", "self-check", "evidence-gated", "gstack", "lenses", "quality"]
+}
