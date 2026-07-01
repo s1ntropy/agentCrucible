@@ -43,6 +43,13 @@ e.g. `devex-review` for a tooling task, `plan-eng-review` / `plan-ceo-review` fo
 scope review, `spec` to sharpen vague requirements before COMPILE. The five files here are
 the defaults that cover the dimensions the user named most often.
 
+**Lenses vs. the review gate.** A lens is a *check generator* that runs silently during
+compilation. The **review gate** (`references/review-gate.md`, opt-in via `REVIEW: design,
+eng`) is different: it runs *before* compilation, interrogates the user's docs against the
+`plan-design-review` / `plan-eng-review` rubrics, and blocks generation until the user
+resolves each unmade decision. Same gstack sources, different job — one emits checks, the
+other gates on human answers.
+
 ## Files
 
 - `security.md` — → gstack `cso`

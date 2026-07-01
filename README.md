@@ -44,6 +44,24 @@ The executing agent runs elsewhere and has no access to this repo or gstack, so 
 embeds everything it needs — every check, its method, the protocol, the ledger, the
 termination rule.
 
+### Optional: gate on a design/eng review first
+
+Add a `REVIEW:` directive to make crucible interrogate your design/spec docs **before** it
+generates anything:
+
+```
+> /crucible:crucible <task…> REVIEW: design, eng
+>           (attach or point at your design doc / spec / plan)
+```
+
+With `REVIEW:` set, crucible reads your docs, uses the bundled `plan-design-review` /
+`plan-eng-review` rubrics to find every **unmade** design or engineering decision, and asks
+you about each one. It **will not emit the loop prompt until those decisions are resolved**;
+your answers are folded into the ledger as hard constraints, definition risks, or checks.
+The gate is off unless you ask for it — no `REVIEW:` directive means crucible compiles
+straight through as before. It runs entirely here (no gstack install required); the emitted
+prompt stays self-contained.
+
 ## Why crucible exists
 
 The common "do the work, score it 1–10, stop at 8+" loop leans on its weakest step: the

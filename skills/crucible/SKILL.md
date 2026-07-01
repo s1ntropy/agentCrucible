@@ -1,6 +1,6 @@
 ---
 name: crucible
-description: Compile a task + its success criteria into a rigorous, self-correcting loop prompt that another agent can run to completion via /loop. Use whenever the user wants an agent to "work until done", iterate to a quality bar, self-check or self-verify its own output, run a build-verify-fix loop, or hands you a "loop prompt", "score 1-10 / 8+ to pass", "repeat until FINAL", or any keep-going-until-it's-good workflow — and when they want focus areas (security, performance, UX, quality, design) folded in. Crucible replaces naive self-scoring (which stops too early or spins forever) with evidence-gated checks, picks gstack skills as evaluation lenses, and emits a self-contained prompt to copy into a separate /loop agent.
+description: Compile a task + its success criteria into a rigorous, self-correcting loop prompt that another agent can run to completion via /loop. Use whenever the user wants an agent to "work until done", iterate to a quality bar, self-check or self-verify its own output, run a build-verify-fix loop, or hands you a "loop prompt", "score 1-10 / 8+ to pass", "repeat until FINAL", or any keep-going-until-it's-good workflow — and when they want focus areas (security, performance, UX, quality, design) folded in. Crucible replaces naive self-scoring (which stops too early or spins forever) with evidence-gated checks, picks gstack skills as evaluation lenses, and emits a self-contained prompt to copy into a separate /loop agent. Also supports an opt-in pre-generation review gate (`REVIEW: design, eng`) that interrogates the user's design/spec docs and refuses to emit the prompt until every unmade design/engineering decision is resolved.
 ---
 
 # Crucible — self-checking loop generator
@@ -16,8 +16,10 @@ reference to a repo file or a gstack command (no "read protocol.md", no "run /cs
 the concrete check instead.
 
 Read `references/protocol.md` for the full engine spec. Read `lenses/README.md` to map
-focus dimensions onto gstack skills. Read `examples/i18n.md` for a complete worked
-compilation. Fill `templates/loop-prompt.md` to produce output.
+focus dimensions onto gstack skills. Read `references/review-gate.md` when the user sets a
+`REVIEW:` directive (the opt-in pre-generation design/eng review gate). Read
+`examples/i18n.md` for a complete worked compilation. Fill `templates/loop-prompt.md` to
+produce output.
 
 ## Why this skill exists
 
@@ -44,16 +46,45 @@ signal — that pattern is exactly what this replaces.
 
 ### Step 1 — Gather the inputs
 
-You need (a) the **task**, (b) the **success criteria**, and optionally (c) a **FOCUS**
-list of dimensions (e.g. `FOCUS: security, performance, ux`). Task and criteria are usually
-already in the user's prompt. If the criteria are vague or missing, infer a sensible set
-from the task, **state your inferred criteria explicitly**, and proceed — do not stall
-asking for a perfect spec. The generated loop logs assumptions rather than blocking on
-questions; the generator should model that behavior too.
+You need (a) the **task**, (b) the **success criteria**, optionally (c) a **FOCUS**
+list of dimensions (e.g. `FOCUS: security, performance, ux`), and optionally (d) a
+**REVIEW** directive (e.g. `REVIEW: design, eng`) that turns on the pre-generation review
+gate. Task and criteria are usually already in the user's prompt. If the criteria are vague
+or missing, infer a sensible set from the task, **state your inferred criteria explicitly**,
+and proceed — do not stall asking for a perfect spec. The generated loop logs assumptions
+rather than blocking on questions; the generator should model that behavior too.
+
+The one exception to "do not stall" is the review gate in Step 1.5: when the user sets
+`REVIEW:`, blocking on unmade decisions *is* the requested behavior.
 
 Separately, identify any **hard constraints** — invariants that must hold every pass and
 are never "scored" (e.g. "English is the strict reference variant", "must stay backward
 compatible", "no new dependencies"). These become the HARD CONSTRAINTS block, not checks.
+
+### Step 1.5 — Run the review gate (only if `REVIEW:` is set)
+
+Skip this step entirely when the user gave no `REVIEW:` directive — crucible then behaves
+exactly as before. When `REVIEW:` **is** present, run the gate before any lens selection or
+compilation, following `references/review-gate.md`:
+
+1. **Require a doc.** The gate reviews design/spec/plan docs the user provides. If `REVIEW:`
+   is set but no doc is supplied or pointed to, ask for it — this is the one legitimate place
+   crucible blocks for input. Do not review an empty plan.
+2. **Load the rubric** for each selected dimension from the bundled skill *text* (never
+   invoke gstack): `gstack/plan-design-review/SKILL.md` for `design`,
+   `gstack/plan-eng-review/SKILL.md` for `eng`. Use them as the source of *what to
+   interrogate*, per the dimension lists in `references/review-gate.md`.
+3. **Audit the doc** and classify each rubric dimension as *decided* or *open*. Only open
+   decisions become questions.
+4. **Ask the open decisions** via `AskUserQuestion` (one decision per question, each with a
+   recommended default; batch to the tool's limits, never drop one). Surface only decisions
+   that would actually change what gets built or what "done" means.
+5. **Gate:** do **not** proceed to Step 2 or emit any prompt until every surfaced decision is
+   resolved — answered, or explicitly deferred to a stated default. Silence is not
+   resolution.
+6. **Fold answers into the compile:** invariant → HARD CONSTRAINT; acceptance-standard →
+   DEFINITION RISK; concrete checkable property → a new `[Cn|design]`/`[Cn|eng]` check;
+   reversible interpretation → ASSUMPTION. Then continue with Step 2.
 
 ### Step 2 — Select lenses (which gstack skills to evaluate against)
 
@@ -149,7 +180,10 @@ user can copy into `/loop`:
 
 After the prompt, add a one-paragraph note for the user: which lenses you pulled, the
 load-bearing oracle assumption (the top DEFINITION RISK), and any check stuck below tier 2,
-so they know where the soft spots are before they hand it off.
+so they know where the soft spots are before they hand it off. If the review gate ran
+(Step 1.5), also state which rubric(s) it used, how many decisions it surfaced, and which
+resolved decisions became hard constraints, definition risks, or checks — so the user sees
+the review's fingerprints on the ledger.
 
 ## What good output looks like
 
@@ -181,6 +215,8 @@ so they know where the soft spots are before they hand it off.
 
 - `references/protocol.md` — the engine spec (status vocabulary, ladder, ledger, SELECT
   ordering, termination). Read this to understand or explain any generated prompt.
+- `references/review-gate.md` — the opt-in pre-generation review gate (`REVIEW: design, eng`):
+  rubric, questioning protocol, the gate condition, and how answers fold into the compile.
 - `templates/loop-prompt.md` — the fillable, self-contained template you produce output from.
 - `lenses/` — dimension → gstack-skill mappings; each is a check generator.
 - `gstack/INDEX.md` + `gstack/<skill>/SKILL.md` — the extracted gstack catalog you select
