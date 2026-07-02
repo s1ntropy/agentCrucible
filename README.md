@@ -1,4 +1,4 @@
-# agentCrucible
+# Agent Crucible — AI Agent for Loop Engineering
 
 A Claude Code **plugin** and Codex **skill repo** for turning fuzzy "work until it's good"
 requests into rigorous, evidence-gated loops — and for keeping their evaluation lenses
