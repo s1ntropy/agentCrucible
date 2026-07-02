@@ -21,19 +21,27 @@ runtime). This skill refreshes it from upstream.
 
 ## How to run it
 
+When installed as a Claude Code plugin:
+
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/skills/sync-gstack/bin/sync-gstack.sh"
+```
+
+When installed as Codex skills:
+
+```bash
+bash "${CODEX_HOME:-$HOME/.codex}/skills/sync-gstack/bin/sync-gstack.sh"
 ```
 
 Pass a different source if needed:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/sync-gstack/bin/sync-gstack.sh" https://github.com/garrytan/gstack.git
+bash "${CODEX_HOME:-$HOME/.codex}/skills/sync-gstack/bin/sync-gstack.sh" https://github.com/garrytan/gstack.git
 ```
 
-(`CLAUDE_PLUGIN_ROOT` is set by Claude Code to this plugin's install directory. If you
-are running the script directly from a checkout instead, use the path to
-`skills/sync-gstack/bin/sync-gstack.sh` in that checkout.)
+(`CLAUDE_PLUGIN_ROOT` is set by Claude Code to this plugin's install directory. `CODEX_HOME`
+defaults to `~/.codex` when unset. If you are running the script directly from a checkout
+instead, use the path to `skills/sync-gstack/bin/sync-gstack.sh` in that checkout.)
 
 The script resolves its own location (symlink-safe), writes only inside the crucible
 skill's `gstack/` directory, and cleans up the clone on exit even if it fails. It is

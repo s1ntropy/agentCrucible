@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sync gstack"
+  short_description: "Refresh Crucible's gstack lenses"
+  default_prompt: "Use $sync-gstack to refresh the gstack lens catalog used by Crucible."
+
+policy:
+  allow_implicit_invocation: true

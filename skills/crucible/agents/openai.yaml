@@ -1,0 +1,7 @@
+interface:
+  display_name: "Crucible"
+  short_description: "Build evidence-gated loop prompts"
+  default_prompt: "Use $crucible to turn this task and its success criteria into an evidence-gated loop prompt."
+
+policy:
+  allow_implicit_invocation: true

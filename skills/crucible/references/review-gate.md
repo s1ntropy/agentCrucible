@@ -64,10 +64,12 @@ genuinely made a decision is not re-litigated.
 
 ## Surfacing questions
 
-Ask the open decisions with `AskUserQuestion` (crucible runs in the user's interactive
-session, so the tool is available). One decision per question; always carry a recommended
-default so the user can move fast. Batch to the tool's 4-option / 4-question limits; if there
-are more open decisions, ask in sequential batches rather than dropping any.
+Ask the open decisions with the host's interactive question mechanism when one is available
+(for example, Claude Code `AskUserQuestion` or Codex `request_user_input`). If no question
+tool is available, ask the decision questions in concise prose and stop until the user
+answers. One decision per question; always carry a recommended default so the user can move
+fast. Batch to the host tool's limits; if there are more open decisions, ask in sequential
+batches rather than dropping any.
 
 Keep the bar honest: only surface a decision that would actually change what gets built or
 what "done" means. Do not manufacture questions to look thorough — an over-long gate trains
